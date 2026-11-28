@@ -1,0 +1,61 @@
+# HA Drift Sentinel — Golden State Configuration Example
+# Zero secrets here: inject HA_TOKEN and ALERT_WEBHOOK_URL via environment variables.
+
+sentinel:
+  interval_seconds: 120
+  listen_host: "0.0.0.0"
+  listen_port: 9418
+  alert_cooldown_seconds: 1800
+
+home_assistant:
+  url: "http://127.0.0.1:8123"
+  timeout_seconds: 6
+  entity_invariants:
+    - id: "bathroom_ceiling_relay_safe"
+      entity_id: "switch.bathroom_wall_right"
+      expected_state: "on"
+      severity: "critical"
+      auto_heal:
+        domain: "switch"
+        service: "turn_on"
+        data:
+          entity_id: "switch.bathroom_wall_right"
+    - id: "living_room_climate_available"
+      entity_id: "climate.living_room_radiator"
+      forbidden_states: ["unavailable", "unknown"]
+      severity: "warning"
+
+zigbee2mqtt:
+  enabled: true
+  config_path: "/data/zigbee2mqtt/configuration.yaml"
+  state_path: "/data/zigbee2mqtt/state.json"
+  forbid_permit_join: true
+  allowed_ieee_devices:
+    - "0x00158d0000000001"
+    - "0x00158d0000000002"
+  device_invariants:
+    - id: "bathroom_switch_decoupled_mode"
+      ieee: "0x00158d0000000001"
+      expected_attributes:
+        operation_mode_right: "decoupled"
+        operation_mode_left: "control_relay"
+        mode_switch: "anti_flicker_mode"
+      severity: "critical"
+
+matter_bridge:
+  enabled: true
+  bridge_data_dir: "/data/matter_hub/bridge"
+  allowed_fabric_ids:
+    - "1"
+  pinned_endpoints:
+    "root.parts.aggregator.parts.LivingRoom.__number__": "61"
+    "root.parts.aggregator.parts.Kitchen.__number__": "62"
+
+config_guardrails:
+  - id: "ha_http_no_ip_ban"
+    path: "/data/homeassistant/configuration.yaml"
+    required:
+      - "use_x_forwarded_for: true"
+    forbidden:
+      - "ip_ban_enabled: true"
+    severity: "warning"

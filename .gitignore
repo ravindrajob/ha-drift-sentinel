@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+config.yaml
+baseline.json
+*.log
+.DS_Store

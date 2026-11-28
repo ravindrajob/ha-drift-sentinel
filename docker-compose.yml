@@ -1,0 +1,21 @@
+services:
+  ha-drift-sentinel:
+    image: ghcr.io/ravindrajob/ha-drift-sentinel:latest
+    container_name: ha_drift_sentinel
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 96m
+    cpus: "0.25"
+    pids_limit: 64
+    ports:
+      - "127.0.0.1:9418:9418"
+    environment:
+      - HA_TOKEN=${HA_TOKEN}
+      - ALERT_WEBHOOK_URL=${ALERT_WEBHOOK_URL:-}
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+      - ./data:/data:ro

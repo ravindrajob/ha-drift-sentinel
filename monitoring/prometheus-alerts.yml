@@ -1,0 +1,29 @@
+groups:
+  - name: ha_drift_sentinel
+    rules:
+      - alert: HADriftDetected
+        expr: ha_drift_sentinel_drifts_total > 0
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Smart-home Golden State drift detected ({{ $value }} active)"
+          description: "ha-drift-sentinel detected configuration, Zigbee2MQTT, or Matter drift."
+
+      - alert: HADriftCriticalSecurityDrift
+        expr: ha_drift_sentinel_critical_drifts_total > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical smart-home drift detected ({{ $value }} active)"
+          description: "Unauthorized Zigbee/Matter device, permit_join enabled, or critical relay drift."
+
+      - alert: HADriftSentinelDown
+        expr: up{job="ha-drift-sentinel"} == 0 or (time() - ha_drift_sentinel_last_scan_timestamp_seconds) > 600
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "ha-drift-sentinel scrape or scan loop stale"
+          description: "No completed Golden State scan for over 10 minutes."
