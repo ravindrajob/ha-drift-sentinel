@@ -13,23 +13,23 @@ Detects silent radio, entity, and security drifts (decoupled switch relay resets
 
 ---
 
-## Try the Offline Demo in 5 Seconds
+## Installation
 
-Runs a self-contained synthetic audit (detects `permit_join=true`, rogue Zigbee IEEE, unauthorized Matter Fabric, and heals a drifted relay):
+### Option 1 - Home Assistant OS Add-on (1-Click, Recommended)
+
+[![Open your Home Assistant instance and show the add add-on repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fravindrajob%2Fhome-assistant-addons)
+
+Click the button above (or add `https://github.com/ravindrajob/home-assistant-addons` in **Add-on Store -> Repositories**) and install **HA Drift Sentinel**. On first launch it generates a ready-to-edit YAML config pre-wired to `http://supervisor/core` with automatic `SUPERVISOR_TOKEN`.
+
+### Option 2 - Offline Demo or Standalone / Docker
 
 ```bash
+# 5-second self-contained offline demo:
 python3 src/ha_drift_sentinel.py --demo
-# Or via Docker:
-docker build -t ha-drift-sentinel:local . && docker run --rm ha-drift-sentinel:local --demo
-```
 
-## Production Setup
-
-```bash
-cp config.yaml.example config.yaml
-export HA_TOKEN="your-long-lived-access-token"
-python3 src/ha_drift_sentinel.py --config config.yaml --once
-python3 src/ha_drift_sentinel.py --config config.yaml --serve   # exposes :9418/metrics & /healthz
+# Production (Docker or Python, exposes :9418/metrics & /healthz):
+cp config.yaml.example config.yaml && export HA_TOKEN="your-long-lived-access-token"
+python3 src/ha_drift_sentinel.py --config config.yaml --serve
 ```
 
 ## Checked Surfaces
